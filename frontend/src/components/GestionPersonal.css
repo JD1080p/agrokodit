@@ -1,0 +1,19 @@
+.personal {display:grid;gap:20px;color:#25332c}
+.personal-top {display:flex;justify-content:space-between;align-items:center;gap:16px}
+.personal-top h2 {margin:0;font-size:25px}.personal-top p{color:#738278;margin:6px 0 0}
+.personal button{cursor:pointer;font:inherit}.personal button:disabled{opacity:.55;cursor:not-allowed}
+.personal-top button{display:flex;align-items:center;gap:8px;border:1px solid #d9e5dc;background:#fff;border-radius:8px;padding:10px 15px}
+.personal-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.personal-stats article{background:#fff;border:1px solid #e0e9e3;border-radius:12px;padding:20px;display:grid;gap:8px}
+.personal-stats svg{color:#23824e}.personal-stats strong{font-size:28px}.personal-stats span{color:#6b7b70}
+.personal-tabs{display:flex;gap:8px;flex-wrap:wrap}.personal-tabs button{border:1px solid #d6e4d9;background:#fff;border-radius:8px;padding:10px 16px}
+.personal-tabs .seleccionada{background:#23824e;color:white;border-color:#23824e}
+.personal-panel{background:#fff;border:1px solid #e1e9e3;border-radius:12px;padding:23px;min-width:0}
+.personal-panel h3{margin:0 0 18px}.personal-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.personal-form label{display:flex;flex-direction:column;gap:7px;font-weight:600;font-size:13px}
+.personal-form input,.personal-form select{width:100%;min-width:0;border:1px solid #cbdcd0;border-radius:8px;padding:12px;background:#fff;font:inherit}
+.personal-primary{justify-self:start;align-self:end;background:#23824e;border:0;color:#fff;padding:12px 18px;border-radius:8px;font-weight:600}
+.personal-table{overflow-x:auto}.personal-table table{width:100%;border-collapse:collapse}.personal-table th,.personal-table td{padding:13px;text-align:left;border-bottom:1px solid #e6ede7}
+.personal-table th{background:#f5f8f6}.personal-note{font-size:13px;color:#65776b;margin-bottom:0}
+.personal-error,.personal-exito{border-radius:8px;padding:12px;margin:0}.personal-error{background:#fff0f0;color:#9f3030}.personal-exito{background:#e8f6ed;color:#216b42}
+@media(max-width:800px){.personal-stats{grid-template-columns:1fr}.personal-form{grid-template-columns:1fr}.personal-top{align-items:flex-start;flex-direction:column}}

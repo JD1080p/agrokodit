@@ -1,0 +1,176 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Empresa {
+  id       Int      @id @default(autoincrement())
+  nombre   String
+  rut      String?  @unique
+  creadaEn DateTime @default(now())
+
+  predios Predio[]
+}
+
+model Predio {
+  id        Int     @id @default(autoincrement())
+  nombre    String
+  ubicacion String?
+
+  empresaId Int
+  empresa   Empresa @relation(fields: [empresaId], references: [id])
+
+  huertos Huerto[]
+
+  @@unique([empresaId, nombre])
+}
+
+model Huerto {
+  id     Int    @id @default(autoincrement())
+  nombre String
+
+  predioId Int
+  predio   Predio @relation(fields: [predioId], references: [id])
+
+  cuarteles Cuartel[]
+
+  @@unique([predioId, nombre])
+}
+
+model Cuartel {
+  id         Int    @id @default(autoincrement())
+  nombre     String
+  superficie Float?
+
+  huertoId Int
+  huerto   Huerto @relation(fields: [huertoId], references: [id])
+
+  jornadas Jornada[]
+
+  @@unique([huertoId, nombre])
+}
+
+model Trabajador {
+  id        Int      @id @default(autoincrement())
+  rut       String   @unique
+  nombres   String
+  apellidos String
+  telefono  String?
+  activo    Boolean  @default(true)
+  creadoEn  DateTime @default(now())
+
+  cuadrillaId Int?
+  cuadrilla   Cuadrilla? @relation(fields: [cuadrillaId], references: [id])
+
+  colleraId Int?
+  collera   Collera? @relation(fields: [colleraId], references: [id])
+
+  cuadrillasDirigidas Cuadrilla[] @relation("JefeCuadrilla")
+
+  asistencias Asistencia[]
+}
+
+model Cuadrilla {
+  id       Int      @id @default(autoincrement())
+  nombre   String
+  activa   Boolean  @default(true)
+  creadaEn DateTime @default(now())
+
+  jefeId Int?        @unique
+  jefe   Trabajador? @relation("JefeCuadrilla", fields: [jefeId], references: [id])
+
+  trabajadores Trabajador[]
+  colleras     Collera[]
+
+  jornadas Jornada[]
+}
+
+model Collera {
+  id     Int     @id @default(autoincrement())
+  nombre String
+  activa Boolean @default(true)
+
+  cuadrillaId Int
+  cuadrilla   Cuadrilla @relation(fields: [cuadrillaId], references: [id])
+
+  trabajadores Trabajador[]
+  producciones Produccion[]
+}
+
+enum EstadoJornada {
+  ABIERTA
+  CERRADA
+}
+
+model Jornada {
+  id          Int           @id @default(autoincrement())
+  fecha       DateTime      @db.Date
+  estado      EstadoJornada @default(ABIERTA)
+  observacion String?
+  creadaEn    DateTime      @default(now())
+  cerradaEn   DateTime?
+
+  cuartelId Int
+  cuartel   Cuartel @relation(fields: [cuartelId], references: [id])
+
+  cuadrillaId Int
+  cuadrilla   Cuadrilla @relation(fields: [cuadrillaId], references: [id])
+
+  asistencias  Asistencia[]
+  producciones Produccion[]
+
+  @@index([fecha])
+  @@index([cuartelId, fecha])
+}
+
+model Asistencia {
+  id           Int      @id @default(autoincrement())
+  presente     Boolean
+  observacion  String?
+  registradaEn DateTime @default(now())
+
+  jornadaId Int
+  jornada   Jornada @relation(fields: [jornadaId], references: [id])
+
+  trabajadorId Int
+  trabajador   Trabajador @relation(fields: [trabajadorId], references: [id])
+
+  @@unique([jornadaId, trabajadorId])
+}
+
+model Produccion {
+  id           Int      @id @default(autoincrement())
+  kilos        Decimal  @db.Decimal(12, 2)
+  observacion  String?
+  registradaEn DateTime @default(now())
+
+  jornadaId Int
+  jornada   Jornada @relation(fields: [jornadaId], references: [id])
+
+  colleraId Int
+  collera   Collera @relation(fields: [colleraId], references: [id])
+
+  @@unique([jornadaId, colleraId])
+}
+
+enum RolUsuario {
+  ADMIN
+  SUPERVISOR
+  OPERADOR
+  CONSULTA
+}
+
+model Usuario {
+  id            Int        @id @default(autoincrement())
+  nombre        String
+  email         String     @unique
+  passwordHash  String
+  rol           RolUsuario @default(CONSULTA)
+  activo        Boolean    @default(true)
+  creadoEn      DateTime   @default(now())
+  actualizadoEn DateTime   @updatedAt
+}

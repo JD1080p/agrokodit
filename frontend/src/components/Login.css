@@ -1,0 +1,141 @@
+.login-pagina {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 15% 15%, #d5eadc, transparent 35%),
+    linear-gradient(135deg, #eef5ef, #dcebe2);
+}
+
+.login-tarjeta {
+  width: 100%;
+  max-width: 430px;
+  background: #fff;
+  border: 1px solid #e0e8e1;
+  border-radius: 20px;
+  padding: 36px;
+  box-shadow: 0 20px 60px rgba(21, 65, 42, 0.1);
+}
+
+.login-marca {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.login-logo {
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e5f3e9;
+  color: #247a57;
+  border-radius: 16px;
+  margin: 0 auto 12px;
+}
+
+.login-marca h1 {
+  margin: 0;
+  font-size: 27px;
+  color: #174b35;
+}
+
+.login-marca p,
+.login-bienvenida p,
+.login-pie {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.login-bienvenida {
+  margin-bottom: 24px;
+}
+
+.login-bienvenida h2 {
+  margin: 0 0 6px;
+  color: #173b2d;
+}
+
+.login-tarjeta form {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.login-tarjeta label {
+  color: #334155;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.login-campo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  color: #64748b;
+  margin-bottom: 9px;
+}
+
+.login-campo:focus-within {
+  border-color: #247a57;
+  box-shadow: 0 0 0 3px #247a571a;
+}
+
+.login-campo input {
+  width: 100%;
+  padding: 14px 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  color: #1e293b;
+}
+
+.login-boton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px;
+  margin-top: 10px;
+  background: #247a57;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-boton:hover {
+  background: #1b6245;
+}
+
+.login-boton:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.login-error {
+  background: #fef2f2;
+  color: #b91c1c;
+  padding: 11px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.login-pie {
+  margin: 28px 0 0;
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .login-tarjeta {
+    padding: 24px;
+  }
+}
