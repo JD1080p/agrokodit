@@ -1,4 +1,5 @@
 import GestionPersonal from "./components/GestionPersonal";
+import GestionUsuarios from "./components/GestionUsuarios";
 import Jornadas from "./components/Jornadas";
 import Reportes from "./components/Reportes";
 import { useEffect, useState } from "react";
@@ -15,6 +16,7 @@ import {
   Trash2,
   X,
   Users,
+  UserCog,
   CalendarDays,
   ChartColumnIncreasing
 } from "lucide-react";
@@ -67,7 +69,7 @@ function App({ usuario, cerrarSesion }) {
     "OPERADOR"
   ].includes(usuario?.rol);
 
-  const [vista, setVista] = useState("modulos");
+  const [vista, setVista] = useState(esAdmin ? "modulos" : "organizacion");
   const [editandoId, setEditandoId] = useState(null);
   const [datos, setDatos] = useState(inicial);
   const [modulo, setModulo] = useState("empresas");
@@ -219,6 +221,7 @@ function App({ usuario, cerrarSesion }) {
   }
 
   const IconoActual = modulos[modulo].icono;
+  const enAdministracion = vista === "modulos" || vista === "organizacion";
 
   return (
     <div className="app">
@@ -243,7 +246,7 @@ function App({ usuario, cerrarSesion }) {
           Organización
         </button>
 
-        {Object.entries(modulos).map(([clave, m]) => {
+        {esAdmin && Object.entries(modulos).map(([clave, m]) => {
           const Icono = m.icono;
 
           return (
@@ -260,6 +263,18 @@ function App({ usuario, cerrarSesion }) {
             </button>
           );
         })}
+
+        {esAdmin && (
+          <button
+            className={
+              "menu-item " + (vista === "usuarios" ? "activo" : "")
+            }
+            onClick={() => setVista("usuarios")}
+          >
+            <UserCog size={19} />
+            Usuarios
+          </button>
+        )}
 
         {/* Sección de Gestión de Personal */}
         <p className="menu-titulo">GESTIÓN DE PERSONAL</p>
@@ -323,39 +338,43 @@ function App({ usuario, cerrarSesion }) {
       </aside>
 
       <main className="contenido">
-        <header className="encabezado">
-          <div>
-            <p className="subtitulo">Panel administrativo</p>
-            <h1>Organización agrícola</h1>
-            <p className="descripcion">
-              Administra la estructura territorial de
-              las empresas agrícolas.
-            </p>
-          </div>
+        {enAdministracion && (
+          <>
+            <header className="encabezado">
+              <div>
+                <p className="subtitulo">Panel administrativo</p>
+                <h1>Organización agrícola</h1>
+                <p className="descripcion">
+                  Administra la estructura territorial de
+                  las empresas agrícolas.
+                </p>
+              </div>
 
-          <button
-            className="btn-secundario"
-            onClick={cargarDatos}
-            disabled={cargando}
-          >
-            <RefreshCw size={17} />
-            Actualizar
-          </button>
-        </header>
+              <button
+                className="btn-secundario"
+                onClick={cargarDatos}
+                disabled={cargando}
+              >
+                <RefreshCw size={17} />
+                Actualizar
+              </button>
+            </header>
 
-        <section className="estadisticas">
-          {Object.entries(modulos).map(([clave, m]) => {
-            const Icono = m.icono;
+            <section className="estadisticas">
+              {Object.entries(modulos).map(([clave, m]) => {
+                const Icono = m.icono;
 
-            return (
-              <article className="estadistica" key={clave}>
-                <Icono size={23} />
-                <strong>{datos[clave].length}</strong>
-                <span>{m.titulo}</span>
-              </article>
-            );
-          })}
-        </section>
+                return (
+                  <article className="estadistica" key={clave}>
+                    <Icono size={23} />
+                    <strong>{datos[clave].length}</strong>
+                    <span>{m.titulo}</span>
+                  </article>
+                );
+              })}
+            </section>
+          </>
+        )}
 
         {error && (
           <div className="alerta error">
@@ -372,6 +391,8 @@ function App({ usuario, cerrarSesion }) {
 
         {vista === "organizacion" ? (
           <Organizacion />
+        ) : vista === "usuarios" && esAdmin ? (
+          <GestionUsuarios usuarioActual={usuario} />
         ) : vista === "personal" ? (
           <GestionPersonal />
         ) : vista === "jornadas" ? (
@@ -391,152 +412,154 @@ function App({ usuario, cerrarSesion }) {
               </div>
             </div>
 
-            <form onSubmit={guardar} className="formulario">
-              <h3>
-                <Plus size={19} />
-                {editandoId !== null ? "Editar registro" : "Nuevo registro"}
-              </h3>
+            {esAdmin && (
+              <form onSubmit={guardar} className="formulario">
+                <h3>
+                  <Plus size={19} />
+                  {editandoId !== null ? "Editar registro" : "Nuevo registro"}
+                </h3>
 
-              <div className="campos">
-                <label>
-                  Nombre
-                  <input
-                    required
-                    value={formulario.nombre || ""}
-                    onChange={(e) =>
-                      actualizar("nombre", e.target.value)
-                    }
-                    placeholder="Nombre del registro"
-                  />
-                </label>
-
-                {modulo === "empresas" && (
+                <div className="campos">
                   <label>
-                    RUT (opcional)
+                    Nombre
                     <input
-                      value={formulario.rut || ""}
+                      required
+                      value={formulario.nombre || ""}
                       onChange={(e) =>
-                        actualizar("rut", e.target.value)
+                        actualizar("nombre", e.target.value)
                       }
-                      placeholder="Identificador de empresa"
+                      placeholder="Nombre del registro"
                     />
                   </label>
-                )}
 
-                {modulo === "predios" && (
-                  <>
+                  {modulo === "empresas" && (
                     <label>
-                      Empresa
+                      RUT (opcional)
+                      <input
+                        value={formulario.rut || ""}
+                        onChange={(e) =>
+                          actualizar("rut", e.target.value)
+                        }
+                        placeholder="Identificador de empresa"
+                      />
+                    </label>
+                  )}
+
+                  {modulo === "predios" && (
+                    <>
+                      <label>
+                        Empresa
+                        <select
+                          required
+                          value={formulario.empresaId || ""}
+                          onChange={(e) =>
+                            actualizar("empresaId", Number(e.target.value))
+                          }
+                        >
+                          <option value="">Seleccionar empresa</option>
+                          {datos.empresas.map((e) => (
+                            <option key={e.id} value={e.id}>
+                              {e.nombre}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+
+                      <label>
+                        Ubicación
+                        <input
+                          value={formulario.ubicacion || ""}
+                          onChange={(e) =>
+                            actualizar("ubicacion", e.target.value)
+                          }
+                          placeholder="Ej. Región del Maule"
+                        />
+                      </label>
+                    </>
+                  )}
+
+                  {modulo === "huertos" && (
+                    <label>
+                      Predio
                       <select
                         required
-                        value={formulario.empresaId || ""}
+                        value={formulario.predioId || ""}
                         onChange={(e) =>
-                          actualizar("empresaId", Number(e.target.value))
+                          actualizar("predioId", Number(e.target.value))
                         }
                       >
-                        <option value="">Seleccionar empresa</option>
-                        {datos.empresas.map((e) => (
-                          <option key={e.id} value={e.id}>
-                            {e.nombre}
+                        <option value="">Seleccionar predio</option>
+                        {datos.predios.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.nombre}
                           </option>
                         ))}
                       </select>
                     </label>
+                  )}
 
-                    <label>
-                      Ubicación
-                      <input
-                        value={formulario.ubicacion || ""}
-                        onChange={(e) =>
-                          actualizar("ubicacion", e.target.value)
-                        }
-                        placeholder="Ej. Región del Maule"
-                      />
-                    </label>
-                  </>
-                )}
+                  {modulo === "cuarteles" && (
+                    <>
+                      <label>
+                        Huerto
+                        <select
+                          required
+                          value={formulario.huertoId || ""}
+                          onChange={(e) =>
+                            actualizar("huertoId", Number(e.target.value))
+                          }
+                        >
+                          <option value="">Seleccionar huerto</option>
+                          {datos.huertos.map((h) => (
+                            <option key={h.id} value={h.id}>
+                              {h.nombre}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
 
-                {modulo === "huertos" && (
-                  <label>
-                    Predio
-                    <select
-                      required
-                      value={formulario.predioId || ""}
-                      onChange={(e) =>
-                        actualizar("predioId", Number(e.target.value))
-                      }
-                    >
-                      <option value="">Seleccionar predio</option>
-                      {datos.predios.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.nombre}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )}
+                      <label>
+                        Superficie (hectáreas)
+                        <input
+                          type="number"
+                          min="0.01"
+                          step="0.01"
+                          value={formulario.superficie || ""}
+                          onChange={(e) =>
+                            actualizar("superficie", e.target.value)
+                          }
+                          placeholder="Ej. 2.5"
+                        />
+                      </label>
+                    </>
+                  )}
+                </div>
 
-                {modulo === "cuarteles" && (
-                  <>
-                    <label>
-                      Huerto
-                      <select
-                        required
-                        value={formulario.huertoId || ""}
-                        onChange={(e) =>
-                          actualizar("huertoId", Number(e.target.value))
-                        }
-                      >
-                        <option value="">Seleccionar huerto</option>
-                        {datos.huertos.map((h) => (
-                          <option key={h.id} value={h.id}>
-                            {h.nombre}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-
-                    <label>
-                      Superficie (hectáreas)
-                      <input
-                        type="number"
-                        min="0.01"
-                        step="0.01"
-                        value={formulario.superficie || ""}
-                        onChange={(e) =>
-                          actualizar("superficie", e.target.value)
-                        }
-                        placeholder="Ej. 2.5"
-                      />
-                    </label>
-                  </>
-                )}
-              </div>
-
-              <button
-                className="btn-primario"
-                type="submit"
-                disabled={guardando}
-              >
-                <Plus size={18} />
-                {guardando
-                  ? "Guardando..."
-                  : editandoId !== null
-                    ? "Guardar cambios"
-                    : "Guardar registro"}
-              </button>
-
-              {editandoId !== null && (
                 <button
-                  type="button"
-                  className="btn-secundario"
-                  onClick={cancelarEdicion}
+                  className="btn-primario"
+                  type="submit"
+                  disabled={guardando}
                 >
-                  <X size={17} />
-                  Cancelar
+                  <Plus size={18} />
+                  {guardando
+                    ? "Guardando..."
+                    : editandoId !== null
+                      ? "Guardar cambios"
+                      : "Guardar registro"}
                 </button>
-              )}
-            </form>
+
+                {editandoId !== null && (
+                  <button
+                    type="button"
+                    className="btn-secundario"
+                    onClick={cancelarEdicion}
+                  >
+                    <X size={17} />
+                    Cancelar
+                  </button>
+                )}
+              </form>
+            )}
 
             <div className="listado">
               <h3>Registros existentes</h3>
@@ -555,7 +578,7 @@ function App({ usuario, cerrarSesion }) {
                         <th>ID</th>
                         <th>Nombre</th>
                         <th>Información adicional</th>
-                        <th>Acciones</th>
+                        {esAdmin && <th>Acciones</th>}
                       </tr>
                     </thead>
                     <tbody>
@@ -576,25 +599,27 @@ function App({ usuario, cerrarSesion }) {
                             {modulo === "cuarteles" &&
                               (item.huerto?.nombre || "Sin huerto")}
                           </td>
-                          <td>
-                            <div className="acciones">
-                              <button
-                                className="btn-accion editar"
-                                onClick={() => comenzarEdicion(item)}
-                                title="Editar registro"
-                              >
-                                <Pencil size={17} />
-                              </button>
+                          {esAdmin && (
+                            <td>
+                              <div className="acciones">
+                                <button
+                                  className="btn-accion editar"
+                                  onClick={() => comenzarEdicion(item)}
+                                  title="Editar registro"
+                                >
+                                  <Pencil size={17} />
+                                </button>
 
-                              <button
-                                className="btn-accion eliminar"
-                                onClick={() => eliminarRegistro(item)}
-                                title="Eliminar registro"
-                              >
-                                <Trash2 size={17} />
-                              </button>
-                            </div>
-                          </td>
+                                <button
+                                  className="btn-accion eliminar"
+                                  onClick={() => eliminarRegistro(item)}
+                                  title="Eliminar registro"
+                                >
+                                  <Trash2 size={17} />
+                                </button>
+                              </div>
+                            </td>
+                          )}
                         </tr>
                       ))}
                     </tbody>

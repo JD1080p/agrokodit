@@ -1,19 +1,104 @@
-.personal {display:grid;gap:20px;color:#25332c}
-.personal-top {display:flex;justify-content:space-between;align-items:center;gap:16px}
-.personal-top h2 {margin:0;font-size:25px}.personal-top p{color:#738278;margin:6px 0 0}
-.personal button{cursor:pointer;font:inherit}.personal button:disabled{opacity:.55;cursor:not-allowed}
-.personal-top button{display:flex;align-items:center;gap:8px;border:1px solid #d9e5dc;background:#fff;border-radius:8px;padding:10px 15px}
-.personal-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
-.personal-stats article{background:#fff;border:1px solid #e0e9e3;border-radius:12px;padding:20px;display:grid;gap:8px}
-.personal-stats svg{color:#23824e}.personal-stats strong{font-size:28px}.personal-stats span{color:#6b7b70}
-.personal-tabs{display:flex;gap:8px;flex-wrap:wrap}.personal-tabs button{border:1px solid #d6e4d9;background:#fff;border-radius:8px;padding:10px 16px}
-.personal-tabs .seleccionada{background:#23824e;color:white;border-color:#23824e}
-.personal-panel{background:#fff;border:1px solid #e1e9e3;border-radius:12px;padding:23px;min-width:0}
-.personal-panel h3{margin:0 0 18px}.personal-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
-.personal-form label{display:flex;flex-direction:column;gap:7px;font-weight:600;font-size:13px}
-.personal-form input,.personal-form select{width:100%;min-width:0;border:1px solid #cbdcd0;border-radius:8px;padding:12px;background:#fff;font:inherit}
-.personal-primary{justify-self:start;align-self:end;background:#23824e;border:0;color:#fff;padding:12px 18px;border-radius:8px;font-weight:600}
-.personal-table{overflow-x:auto}.personal-table table{width:100%;border-collapse:collapse}.personal-table th,.personal-table td{padding:13px;text-align:left;border-bottom:1px solid #e6ede7}
-.personal-table th{background:#f5f8f6}.personal-note{font-size:13px;color:#65776b;margin-bottom:0}
-.personal-error,.personal-exito{border-radius:8px;padding:12px;margin:0}.personal-error{background:#fff0f0;color:#9f3030}.personal-exito{background:#e8f6ed;color:#216b42}
-@media(max-width:800px){.personal-stats{grid-template-columns:1fr}.personal-form{grid-template-columns:1fr}.personal-top{align-items:flex-start;flex-direction:column}}
+.personal { display: grid; gap: 18px; color: #25332c; }
+.personal h2, .personal h3, .personal h4, .personal p { margin: 0; }
+.personal button { cursor: pointer; font: inherit; }
+.personal button:disabled { opacity: .5; cursor: not-allowed; }
+
+.personal-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.personal-top h2 { font-size: 25px; }
+.personal-top p { color: #738278; margin-top: 6px; }
+.personal-top button { display: flex; align-items: center; gap: 8px; border: 1px solid #d9e5dc; background: #fff; border-radius: 8px; padding: 10px 15px; min-height: 40px; }
+
+.personal-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.personal-stats article { background: #fff; border: 1px solid #e0e9e3; border-radius: 12px; padding: 18px; display: grid; gap: 6px; }
+.personal-stats svg { color: #23824e; }
+.personal-stats strong { font-size: 28px; }
+.personal-stats span { color: #6b7b70; }
+
+/* Guía "siguiente paso" */
+.personal-guia { display: flex; justify-content: space-between; align-items: center; gap: 14px; background: #eef7f1; border: 1px solid #bfdfca; border-left: 5px solid #23824e; border-radius: 10px; padding: 14px 16px; }
+.personal-guia.completa { background: #f4f8f5; border-color: #d6e4d9; border-left-color: #8fb79e; }
+.personal-guia-titulo { display: block; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #1e6e42; margin-bottom: 3px; }
+.personal-guia p { color: #2c4337; line-height: 1.45; }
+.personal-guia button { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; background: #23824e; color: #fff; border: 0; border-radius: 8px; padding: 10px 14px; min-height: 40px; font-weight: 600; }
+
+/* Pestañas */
+.personal-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.personal-tabs button { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #d6e4d9; background: #fff; border-radius: 8px; padding: 10px 16px; min-height: 42px; font-weight: 600; color: #2c4337; }
+.personal-tab-num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #e6efe9; font-size: 12px; }
+.personal-tabs .seleccionada { background: #23824e; color: #fff; border-color: #23824e; }
+.personal-tabs .seleccionada .personal-tab-num { background: rgba(255, 255, 255, .25); }
+
+/* Paneles y formularios */
+.personal-panel { background: #fff; border: 1px solid #e1e9e3; border-radius: 12px; padding: 20px; min-width: 0; display: grid; gap: 14px; }
+.personal-panel h3 { font-size: 1.05rem; }
+.personal-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.personal-form label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 13px; }
+.personal-form input, .personal-form select, .personal-inline select, .personal-completar select {
+  width: 100%; min-width: 0; box-sizing: border-box; min-height: 42px; border: 1px solid #cbdcd0; border-radius: 8px; padding: 9px 11px; background: #fff; font: inherit; color: #25332c;
+}
+.personal-primary { justify-self: start; align-self: end; background: #23824e; border: 0; color: #fff; padding: 12px 18px; min-height: 42px; border-radius: 8px; font-weight: 600; }
+.personal-note { font-size: 13px; color: #65776b; line-height: 1.45; }
+.personal-aviso { font-size: 13px; color: #8a5a07; background: #fff6e5; border-radius: 8px; padding: 8px 10px; }
+
+/* Lista de trabajadores */
+.personal-lista { list-style: none; margin: 0; padding: 0; display: grid; }
+.personal-fila { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid #e9efea; }
+.personal-fila:first-child { border-top: 0; }
+.personal-fila-info { display: grid; gap: 6px; justify-items: start; min-width: 0; }
+.personal-fila-acciones { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+
+/* Botones secundarios dentro de acciones */
+.personal-fila-acciones button, .personal-inline button, .personal-completar button, .personal-card footer button {
+  border: 1px solid #c7d8cd; background: #fff; color: #1e4f37; border-radius: 8px; padding: 9px 13px; min-height: 40px; font-weight: 600; font-size: 13px;
+}
+.personal .personal-peligro { color: #9c2828; border-color: #efc9c9; }
+
+.personal-inline { display: flex; gap: 8px; align-items: center; }
+.personal-inline select { min-width: 190px; }
+
+/* Chips de estado */
+.personal-chip { display: inline-block; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; line-height: 1.3; }
+.personal-chip.ok { background: #e3f4ea; color: #1b6a3f; }
+.personal-chip.info { background: #e6f0fb; color: #1f4f86; }
+.personal-chip.alerta { background: #fff3dd; color: #8a5a07; }
+.personal-chip.inactivo { background: #eceeed; color: #555; }
+
+/* Tarjetas */
+.personal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+.personal-card { background: #fff; border: 1px solid #e1e9e3; border-radius: 12px; padding: 16px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.personal-card.inactiva { background: #f7f8f7; }
+.personal-card header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.personal-card h4 { font-size: 1rem; }
+.personal-meta { font-size: 13px; color: #5e7266; }
+.personal-miembros { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.personal-miembros li { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; background: #f5f8f6; border-radius: 8px; padding: 8px 10px; font-size: 14px; }
+.personal-completar { display: grid; gap: 8px; }
+.personal-card footer { display: flex; flex-wrap: wrap; gap: 8px; }
+
+@media (max-width: 800px) {
+  .personal-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .personal-stats article { padding: 12px; }
+  .personal-stats strong { font-size: 22px; }
+  .personal-stats span { font-size: 12px; }
+  .personal-form { grid-template-columns: 1fr; }
+  .personal-top { align-items: flex-start; flex-direction: column; }
+  .personal-guia { flex-direction: column; align-items: stretch; }
+  .personal-guia button { justify-content: center; }
+  .personal-fila { flex-direction: column; align-items: stretch; }
+  .personal-fila-acciones { justify-content: stretch; }
+  .personal-inline { width: 100%; }
+  .personal-inline select { min-width: 0; flex: 1; }
+}
+
+@media (max-width: 520px) {
+  .personal-stats { grid-template-columns: 1fr; }
+  .personal-tabs button { flex: 1; justify-content: center; padding: 10px 8px; }
+  .personal-primary { justify-self: stretch; }
+  .personal-grid { grid-template-columns: 1fr; }
+  .personal-panel { padding: 16px; }
+  .personal-form input, .personal-form select, .personal-inline select, .personal-completar select { font-size: 16px; }
+}
+
+.personal-error, .personal-exito { border-radius: 8px; padding: 12px; }
+.personal-error { background: #fff0f0; color: #9f3030; }
+.personal-exito { background: #e8f6ed; color: #216b42; }

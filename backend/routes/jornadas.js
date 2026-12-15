@@ -1,26 +1,36 @@
 const express = require("express");
 const { Prisma } = require("@prisma/client");
+const {
+  idValido,
+  fechaValida,
+  kilosValidos
+} = require("../utils/validaciones");
+
+const PUBLICO_TRABAJADOR = {
+  id: true,
+  nombres: true,
+  apellidos: true,
+  activo: true,
+  cuadrillaId: true,
+  colleraId: true
+};
+
+async function auditar(tx, req, entidad, entidadId, accion, antes, despues) {
+  const plano = (x) => (x == null ? undefined : JSON.parse(JSON.stringify(x)));
+  await tx.auditoria.create({
+    data: {
+      entidad,
+      entidadId,
+      accion,
+      antes: plano(antes),
+      despues: plano(despues),
+      usuarioId: req.usuario.id
+    }
+  });
+}
 
 function crearRutasJornadas(prisma) {
   const router = express.Router();
-
-  function idValido(valor) {
-    const n = Number(valor);
-    return Number.isInteger(n) && n > 0 ? n : null;
-  }
-
-  function fechaValida(valor) {
-    if (
-      typeof valor !== "string" ||
-      !/^\d{4}-\d{2}-\d{2}$/.test(valor)
-    ) return null;
-
-    const fecha = new Date(`${valor}T00:00:00.000Z`);
-
-    return !Number.isNaN(fecha.getTime()) &&
-      fecha.toISOString().slice(0, 10) === valor
-      ? fecha : null;
-  }
 
   function errorRespuesta(error, res) {
     console.error(error);
@@ -52,6 +62,7 @@ function crearRutasJornadas(prisma) {
   router.get("/", async (req, res) => {
     try {
       const jornadas = await prisma.jornada.findMany({
+        take: Math.min(Math.max(Number(req.query.limite) || 100, 1), 500),
         include: {
           cuartel: {
             include: {
@@ -88,6 +99,8 @@ function crearRutasJornadas(prisma) {
       const jornada = await prisma.jornada.findUnique({
         where: { id },
         include: {
+          creadaPor: { select: { nombre: true } },
+          cerradaPor: { select: { nombre: true } },
           cuartel: {
             include: {
               huerto: { include: { predio: true } }
@@ -95,15 +108,21 @@ function crearRutasJornadas(prisma) {
           },
           cuadrilla: {
             include: {
-              trabajadores: true,
+              trabajadores: { select: PUBLICO_TRABAJADOR },
               colleras: true
             }
           },
           asistencias: {
-            include: { trabajador: true }
+            include: {
+              trabajador: { select: PUBLICO_TRABAJADOR },
+              registradaPor: { select: { nombre: true } }
+            }
           },
           producciones: {
-            include: { collera: true }
+            include: {
+              collera: true,
+              registradaPor: { select: { nombre: true } }
+            }
           }
         }
       });
@@ -166,7 +185,6 @@ function crearRutasJornadas(prisma) {
         });
       }
 
-      // Corrección 3: Evitar jornada duplicada en la misma fecha y cuadrilla
       const duplicada = await prisma.jornada.findFirst({
         where: { fecha: fechaObj, cuadrillaId: idCuadrilla }
       });
@@ -182,12 +200,18 @@ function crearRutasJornadas(prisma) {
           fecha: fechaObj,
           cuartelId: idCuartel,
           cuadrillaId: idCuadrilla,
-          observacion: observacion?.trim() || null
+          observacion: observacion?.trim() || null,
+          creadaPorId: req.usuario.id
         }
       });
 
       res.status(201).json(jornada);
     } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+        return res.status(409).json({
+          error: "Esta cuadrilla ya tiene una jornada registrada en esa fecha."
+        });
+      }
       errorRespuesta(error, res);
     }
   });
@@ -210,7 +234,6 @@ function crearRutasJornadas(prisma) {
 
     try {
       const resultado = await prisma.$transaction(async (tx) => {
-        // Bloquear la jornada durante la operación
         const filas = await tx.$queryRaw`
           SELECT id, estado, "cuadrillaId"
           FROM "Jornada"
@@ -244,7 +267,6 @@ function crearRutasJornadas(prisma) {
           );
         }
 
-        // Corrección 2: Impedir marcar ausente si su collera ya registró producción
         if (!presente && trabajador.colleraId) {
           const produccion = await tx.produccion.findUnique({
             where: {
@@ -263,24 +285,29 @@ function crearRutasJornadas(prisma) {
           }
         }
 
-        return tx.asistencia.upsert({
-          where: {
-            jornadaId_trabajadorId: {
-              jornadaId,
-              trabajadorId
-            }
-          },
-          update: {
-            presente,
-            observacion: observacion?.trim() || null
-          },
-          create: {
-            jornadaId,
-            trabajadorId,
-            presente,
-            observacion: observacion?.trim() || null
-          }
+        const clave = { jornadaId_trabajadorId: { jornadaId, trabajadorId } };
+        const previa = await tx.asistencia.findUnique({ where: clave });
+        const datosAsis = {
+          presente,
+          observacion: observacion?.trim() || null,
+          registradaPorId: req.usuario.id,
+          registradaEn: new Date()
+        };
+        const guardada = await tx.asistencia.upsert({
+          where: clave,
+          update: datosAsis,
+          create: { jornadaId, trabajadorId, ...datosAsis }
         });
+        await auditar(
+          tx,
+          req,
+          "Asistencia",
+          guardada.id,
+          previa ? "ACTUALIZAR" : "CREAR",
+          previa,
+          guardada
+        );
+        return guardada;
       });
 
       res.json(resultado);
@@ -301,12 +328,21 @@ function crearRutasJornadas(prisma) {
     const kilos = req.body?.kilos;
     const observacion = req.body?.observacion;
 
-    // Hasta 2 decimales, sin valores negativos
     const valor = String(kilos ?? "");
-    const kilosValidos =
-      /^(?:0|[1-9]\d{0,9})(?:\.\d{1,2})?$/.test(valor);
+    const kilosOk = kilosValidos(valor);
 
-    if (!jornadaId || !colleraId || !kilosValidos ||
+    const perdidasRaw = req.body?.perdidasKilos;
+    const perdidas =
+      perdidasRaw === undefined || perdidasRaw === null || perdidasRaw === ""
+        ? null
+        : String(perdidasRaw);
+    const calidad =
+      typeof req.body?.calidad === "string" && req.body.calidad.trim()
+        ? req.body.calidad.trim().slice(0, 40)
+        : null;
+
+    if (!jornadaId || !colleraId || !kilosOk ||
+        (perdidas !== null && !kilosValidos(perdidas)) ||
         (observacion != null &&
          typeof observacion !== "string")) {
       return res.status(400).json({
@@ -375,24 +411,31 @@ function crearRutasJornadas(prisma) {
           );
         }
 
-        return tx.produccion.upsert({
-          where: {
-            jornadaId_colleraId: {
-              jornadaId,
-              colleraId
-            }
-          },
-          update: {
-            kilos: valor,
-            observacion: observacion?.trim() || null
-          },
-          create: {
-            jornadaId,
-            colleraId,
-            kilos: valor,
-            observacion: observacion?.trim() || null
-          }
+        const claveKilos = { jornadaId_colleraId: { jornadaId, colleraId } };
+        const previa = await tx.produccion.findUnique({ where: claveKilos });
+        const datosProd = {
+          kilos: valor,
+          observacion: observacion?.trim() || null,
+          calidad,
+          perdidasKilos: perdidas,
+          registradaPorId: req.usuario.id,
+          registradaEn: new Date()
+        };
+        const guardada = await tx.produccion.upsert({
+          where: claveKilos,
+          update: datosProd,
+          create: { jornadaId, colleraId, ...datosProd }
         });
+        await auditar(
+          tx,
+          req,
+          "Produccion",
+          guardada.id,
+          previa ? "ACTUALIZAR" : "CREAR",
+          previa,
+          guardada
+        );
+        return guardada;
       });
 
       res.json(resultado);
@@ -463,7 +506,6 @@ function crearRutasJornadas(prisma) {
           );
         }
 
-        // Corrección 4: Exigir al menos una producción antes de cerrar la jornada
         const totalProducciones = await tx.produccion.count({ where: { jornadaId } });
         if (totalProducciones === 0) {
           throw Object.assign(
@@ -472,13 +514,16 @@ function crearRutasJornadas(prisma) {
           );
         }
 
-        return tx.jornada.update({
+        const actualizada = await tx.jornada.update({
           where: { id: jornadaId },
           data: {
             estado: "CERRADA",
-            cerradaEn: new Date()
+            cerradaEn: new Date(),
+            cerradaPorId: req.usuario.id
           }
         });
+        await auditar(tx, req, "Jornada", jornadaId, "CERRAR", null, actualizada);
+        return actualizada;
       });
 
       res.json({

@@ -42,9 +42,9 @@ model Huerto {
 }
 
 model Cuartel {
-  id         Int    @id @default(autoincrement())
+  id         Int      @id @default(autoincrement())
   nombre     String
-  superficie Float?
+  superficie Decimal? @db.Decimal(10, 2)
 
   huertoId Int
   huerto   Huerto @relation(fields: [huertoId], references: [id])
@@ -72,6 +72,9 @@ model Trabajador {
   cuadrillasDirigidas Cuadrilla[] @relation("JefeCuadrilla")
 
   asistencias Asistencia[]
+
+  @@index([cuadrillaId])
+  @@index([colleraId])
 }
 
 model Cuadrilla {
@@ -99,6 +102,8 @@ model Collera {
 
   trabajadores Trabajador[]
   producciones Produccion[]
+
+  @@index([cuadrillaId])
 }
 
 enum EstadoJornada {
@@ -120,11 +125,19 @@ model Jornada {
   cuadrillaId Int
   cuadrilla   Cuadrilla @relation(fields: [cuadrillaId], references: [id])
 
+  creadaPorId Int?
+  creadaPor   Usuario? @relation("JornadaCreadaPor", fields: [creadaPorId], references: [id])
+
+  cerradaPorId Int?
+  cerradaPor   Usuario? @relation("JornadaCerradaPor", fields: [cerradaPorId], references: [id])
+
   asistencias  Asistencia[]
   producciones Produccion[]
 
+  @@unique([cuadrillaId, fecha])
   @@index([fecha])
   @@index([cuartelId, fecha])
+  @@index([cuadrillaId])
 }
 
 model Asistencia {
@@ -139,14 +152,20 @@ model Asistencia {
   trabajadorId Int
   trabajador   Trabajador @relation(fields: [trabajadorId], references: [id])
 
+  registradaPorId Int?
+  registradaPor   Usuario? @relation(fields: [registradaPorId], references: [id])
+
   @@unique([jornadaId, trabajadorId])
+  @@index([trabajadorId])
 }
 
 model Produccion {
-  id           Int      @id @default(autoincrement())
-  kilos        Decimal  @db.Decimal(12, 2)
-  observacion  String?
-  registradaEn DateTime @default(now())
+  id            Int      @id @default(autoincrement())
+  kilos         Decimal  @db.Decimal(12, 2)
+  calidad       String?
+  perdidasKilos Decimal? @db.Decimal(12, 2)
+  observacion   String?
+  registradaEn  DateTime @default(now())
 
   jornadaId Int
   jornada   Jornada @relation(fields: [jornadaId], references: [id])
@@ -154,7 +173,11 @@ model Produccion {
   colleraId Int
   collera   Collera @relation(fields: [colleraId], references: [id])
 
+  registradaPorId Int?
+  registradaPor   Usuario? @relation(fields: [registradaPorId], references: [id])
+
   @@unique([jornadaId, colleraId])
+  @@index([colleraId])
 }
 
 enum RolUsuario {
@@ -173,4 +196,26 @@ model Usuario {
   activo        Boolean    @default(true)
   creadoEn      DateTime   @default(now())
   actualizadoEn DateTime   @updatedAt
+
+  jornadasCreadas  Jornada[]    @relation("JornadaCreadaPor")
+  jornadasCerradas Jornada[]    @relation("JornadaCerradaPor")
+  asistencias      Asistencia[]
+  producciones     Produccion[]
+  auditorias       Auditoria[]
+}
+
+model Auditoria {
+  id        Int      @id @default(autoincrement())
+  entidad   String
+  entidadId Int
+  accion    String
+  antes     Json?
+  despues   Json?
+  creadoEn  DateTime @default(now())
+
+  usuarioId Int
+  usuario   Usuario @relation(fields: [usuarioId], references: [id])
+
+  @@index([entidad, entidadId])
+  @@index([usuarioId])
 }

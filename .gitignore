@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+*.log
+*.sql
+codigo_*.txt
+estructura-agrokodit.txt

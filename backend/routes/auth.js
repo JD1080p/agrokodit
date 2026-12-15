@@ -6,6 +6,9 @@ const {
   crearVerificadorUsuario
 } = require("../middleware/auth");
 
+const HASH_FICTICIO =
+  "$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy";
+
 function crearRutasAuth(prisma) {
   const router = express.Router();
 
@@ -31,18 +34,12 @@ function crearRutasAuth(prisma) {
         }
       });
 
-      if (!usuario || !usuario.activo) {
-        return res.status(401).json({
-          error: "Credenciales incorrectas."
-        });
-      }
-
       const coincide = await bcrypt.compare(
         password,
-        usuario.passwordHash
+        usuario ? usuario.passwordHash : HASH_FICTICIO
       );
 
-      if (!coincide) {
+      if (!usuario || !usuario.activo || !coincide) {
         return res.status(401).json({
           error: "Credenciales incorrectas."
         });

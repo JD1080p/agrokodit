@@ -1,1 +1,444 @@
-.jornadas{display:grid;gap:18px;color:#21382e}.jornadas h2,.jornadas h3,.jornadas p{margin:0}.jornadas h2{font-size:1.55rem}.jornadas h3{font-size:1.08rem}.jornadas p{color:#63766b;line-height:1.5}.jornadas-head,.jornadas-title{display:flex;justify-content:space-between;align-items:center;gap:12px}.jornadas-head button,.jornadas-actions button,.jornadas-produccion button{display:inline-flex;align-items:center;gap:7px;border:1px solid #cbdad0;background:white;color:#20523a;border-radius:8px;padding:9px 12px;cursor:pointer}.jornadas-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.jornadas-stats article{display:flex;flex-direction:column;gap:5px;background:white;border:1px solid #e2ebe5;border-radius:12px;padding:16px}.jornadas-stats svg{color:#298451}.jornadas-stats strong{font-size:1.65rem}.jornadas-stats span{color:#66796d;font-size:.85rem}.jornadas-layout{display:grid;grid-template-columns:minmax(240px,1fr) minmax(350px,1.65fr);gap:16px;align-items:start}.jornadas-col{display:grid;gap:16px;min-width:0}.jornadas-panel{background:white;border:1px solid #e2ebe5;border-radius:12px;padding:18px;display:grid;gap:14px;min-width:0}.jornadas-panel label{display:grid;gap:6px;font-weight:600;font-size:.88rem}.jornadas-panel input,.jornadas-panel select,.jornadas-panel textarea{width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid #cddbd2;border-radius:8px;font:inherit;background:white;color:#253d30}.jornadas-primary{display:inline-flex;justify-content:center;align-items:center;gap:8px;background:#24794d;color:white;border:0;border-radius:8px;padding:11px 14px;cursor:pointer;font-weight:600}.jornadas button:disabled{opacity:.5;cursor:not-allowed}.jornadas-lista{display:grid;gap:8px}.jornadas-lista button{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px;border:1px solid #e0e9e2;background:#fff;border-radius:9px;cursor:pointer}.jornadas-lista button.elegida{background:#eff9f1;border-color:#7bbb91}.jornadas-lista span,.jornadas-item>div:first-child,.jornadas-produccion>div:first-child{display:grid;gap:4px}.jornadas small{font-size:.77rem;color:#718277}.jornadas em{font-size:.7rem;font-style:normal;font-weight:700;padding:5px 7px;border-radius:20px}.jornadas em.abierta{color:#237548;background:#e6f5eb}.jornadas em.cerrada{color:#666;background:#eee}.jornadas-resumen{display:flex;flex-wrap:wrap;gap:14px}.jornadas-resumen span{display:flex;align-items:center;gap:7px;font-weight:600}.jornadas-item,.jornadas-produccion{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #edf0ed;padding-top:12px}.jornadas-actions{display:flex;flex-wrap:wrap;gap:6px}.jornadas-produccion input{max-width:120px}.jornadas-error,.jornadas-ok{padding:12px;border-radius:8px}.jornadas-error{background:#fff0ef;color:#9c2828!important}.jornadas-ok{background:#e9f7ed;color:#20673c!important}@media(max-width:900px){.jornadas-layout{grid-template-columns:1fr}}@media(max-width:560px){.jornadas-stats{grid-template-columns:1fr 1fr}.jornadas-item,.jornadas-produccion{flex-wrap:wrap}.jornadas-head{align-items:flex-start;flex-wrap:wrap}}
+.jornadas {
+  display: grid;
+  gap: 18px;
+  color: #1f3329;
+}
+
+.jornadas h2,
+.jornadas h3,
+.jornadas p {
+  margin: 0;
+}
+
+.jornadas h2 {
+  font-size: 1.55rem;
+}
+
+.jornadas h3 {
+  font-size: 1.06rem;
+}
+
+.jornadas p {
+  color: #5e7266;
+  line-height: 1.5;
+}
+
+.jornadas-head,
+.jornadas-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.jornadas-head button,
+.jornadas-actions button,
+.jornadas-produccion button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #c7d8cd;
+  background: #ffffff;
+  color: #1e4f37;
+  border-radius: 8px;
+  padding: 9px 13px;
+  min-height: 38px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.jornadas-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.jornadas-stats article {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: #ffffff;
+  border: 1px solid #e1eae4;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.jornadas-stats svg {
+  color: #217b49;
+}
+
+.jornadas-stats strong {
+  font-size: 1.6rem;
+}
+
+.jornadas-stats span {
+  color: #62756a;
+  font-size: 0.85rem;
+}
+
+.jornadas-layout {
+  display: grid;
+  grid-template-columns: minmax(250px, 1fr) minmax(350px, 1.7fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.jornadas-col {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.jornadas-panel {
+  background: #ffffff;
+  border: 1px solid #e1eae4;
+  border-radius: 12px;
+  padding: 18px;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.jornadas-panel label {
+  display: grid;
+  gap: 5px;
+  font-weight: 600;
+  font-size: 0.84rem;
+  color: #2c4337;
+}
+
+.jornadas-panel input,
+.jornadas-panel select,
+.jornadas-panel textarea {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 9px 11px;
+  border: 1px solid #c9d8ce;
+  border-radius: 8px;
+  font: inherit;
+  background: #ffffff;
+  color: #1f3329;
+}
+
+.jornadas-primary {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  background: #217b49;
+  color: #ffffff;
+  border: 0;
+  border-radius: 9px;
+  padding: 11px 15px;
+  min-height: 42px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.jornadas button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.jornadas-lista {
+  display: grid;
+  gap: 8px;
+}
+
+.jornadas-lista button {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #e0e9e2;
+  background: #ffffff;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.jornadas-lista button.elegida {
+  background: #eff9f1;
+  border-color: #6fb687;
+}
+
+.jornadas-lista span,
+.jornadas-item > div:first-child,
+.jornadas-produccion-cabecera {
+  display: grid;
+  gap: 4px;
+}
+
+.jornadas small {
+  font-size: 0.78rem;
+  color: #6b7d72;
+}
+
+.jornadas em {
+  font-size: 0.7rem;
+  font-style: normal;
+  font-weight: 700;
+  padding: 5px 8px;
+  border-radius: 20px;
+}
+
+.jornadas em.abierta {
+  color: #1e6e42;
+  background: #e5f5eb;
+}
+
+.jornadas em.cerrada {
+  color: #555;
+  background: #eceeed;
+}
+
+.jornadas-resumen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.jornadas-resumen span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+}
+
+.jornadas-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid #edf1ee;
+  padding-top: 12px;
+}
+
+.jornadas-produccion {
+  display: grid;
+  gap: 12px;
+  border: 1px solid #e3ebe5;
+  border-left: 4px solid #d3ddd6;
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.jornadas-produccion.guardada {
+  border-left-color: #2f9a5e;
+}
+
+.jornadas-produccion.sin-guardar {
+  border-left-color: #e0a23a;
+  background: #fffdf8;
+}
+
+.jornadas-produccion-cabecera small {
+  line-height: 1.4;
+}
+
+.jornadas-produccion-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.jornadas-produccion-campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+}
+
+.jornadas-produccion-campos label {
+  display: grid;
+  gap: 5px;
+  font-weight: 600;
+  font-size: 0.82rem;
+  color: #2c4337;
+}
+
+.jornadas-produccion-accion {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+}
+
+.jornadas-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+
+.jornadas-badge.guardado {
+  background: #e6f5eb;
+  color: #1e6e42;
+}
+
+.jornadas-badge.pendiente {
+  background: #fff1d6;
+  color: #8a5300;
+}
+
+.jornadas-badge.vacio {
+  background: #eceeed;
+  color: #5c665f;
+}
+
+.jornadas-aviso {
+  background: #fff6e5;
+  border: 1px solid #f3dfb4;
+  color: #7d5206 !important;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 0.85rem;
+}
+
+.jornadas-actions button.activo-presente {
+  background: #217b49;
+  border-color: #217b49;
+  color: #ffffff;
+}
+
+.jornadas-actions button.activo-ausente {
+  background: #8a3a3a;
+  border-color: #8a3a3a;
+  color: #ffffff;
+}
+
+.jornadas-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.jornadas-checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.jornadas-checklist svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.jornadas-checklist li.ok {
+  color: #1e6e42;
+}
+
+.jornadas-checklist li.falta {
+  color: #8a5300;
+  font-weight: 600;
+}
+
+.jornadas-ayuda {
+  color: #6b7d72;
+}
+
+.jornadas-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.jornadas-error,
+.jornadas-ok {
+  padding: 12px 14px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.jornadas-error {
+  background: #fff1f1;
+  border: 1px solid #f7d4d4;
+  color: #9c2828 !important;
+}
+
+.jornadas-ok {
+  background: #eaf7ee;
+  border: 1px solid #c9ebd4;
+  color: #1f6b3e !important;
+}
+
+@media (max-width: 900px) {
+  .jornadas-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .jornadas-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .jornadas-stats article {
+    padding: 12px;
+  }
+
+  .jornadas-panel input,
+  .jornadas-panel select,
+  .jornadas-panel textarea {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  .jornadas-head button,
+  .jornadas-actions button,
+  .jornadas-produccion button {
+    min-height: 44px;
+  }
+
+  .jornadas-actions {
+    width: 100%;
+  }
+
+  .jornadas-actions button {
+    flex: 1;
+  }
+
+  .jornadas-primary {
+    width: 100%;
+    min-height: 46px;
+  }
+
+  .jornadas-produccion {
+    padding: 12px;
+  }
+
+  .jornadas-produccion-campos {
+    grid-template-columns: 1fr;
+  }
+
+  .jornadas-item {
+    flex-wrap: wrap;
+  }
+
+  .jornadas-head {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .jornadas-produccion-accion {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .jornadas-produccion-accion button {
+    width: 100%;
+  }
+}
